@@ -80,6 +80,30 @@ try {
                 header('Location: /', true, 303);
                 exit;
             }
+        } elseif (($_POST['action'] ?? '') === 'remove_notice') {
+            if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'moderator') {
+                http_response_code(403);
+                $error = 'Only a moderator can remove a notice.';
+            } else {
+                $noticeId = filter_input(INPUT_POST, 'notice_id', FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1],
+                ]);
+
+                if ($noticeId === false || $noticeId === null) {
+                    http_response_code(400);
+                    $error = 'Please select a valid notice.';
+                } else {
+                    $query = database()->prepare('DELETE FROM notices WHERE notice_id = ?');
+                    $query->execute([$noticeId]);
+
+                    if ($query->rowCount() === 0) {
+                        $error = 'This notice is no longer on the board.';
+                    } else {
+                        header('Location: /', true, 303);
+                        exit;
+                    }
+                }
+            }
         } elseif (($_POST['action'] ?? '') === 'sign_out') {
             $_SESSION = [];
             session_destroy();
@@ -119,7 +143,7 @@ try {
         $search = is_string($searchInput) ? trim($searchInput) : '';
 
         $query = database()->prepare(
-            'SELECT title, message
+            'SELECT notice_id, title, message
             FROM notices
             WHERE instr(lower(title), lower(?)) > 0
             ORDER BY notice_id DESC'
@@ -231,6 +255,14 @@ try {
                 <article>
                     <h3><?= html($notice['title']) ?></h3>
                     <p><?= html($notice['message']) ?></p>
+                    <?php if (($_SESSION['role'] ?? '') === 'moderator'): ?>
+                        <form method="post" action="/">
+                            <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
+                            <input type="hidden" name="action" value="remove_notice">
+                            <input type="hidden" name="notice_id" value="<?= (int) $notice['notice_id'] ?>">
+                            <button type="submit">Remove notice</button>
+                        </form>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         <?php endif; ?>
