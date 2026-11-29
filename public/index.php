@@ -36,7 +36,22 @@ function html(string $text): string
 {
     return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+function logSecurityEvent(string $event, ?int $noticeId = null): void
+{
+    $entry = [
+        'time' => gmdate('c'),
+        'event' => $event,
+        'user_id' => $_SESSION['user_id'] ?? null,
+        'notice_id' => $noticeId,
+    ];
 
+    $line = json_encode($entry, JSON_THROW_ON_ERROR) . PHP_EOL;
+    $path = __DIR__ . '/../data/security.log';
+
+    if (@file_put_contents($path, $line, FILE_APPEND | LOCK_EX) === false) {
+        error_log('Noticeboard security log write failed. Event: ' . $line);
+    }
+}
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $token = $_POST['token'] ?? '';
@@ -83,6 +98,7 @@ try {
         } elseif (($_POST['action'] ?? '') === 'remove_notice') {
             if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'moderator') {
                 http_response_code(403);
+                logSecurityEvent('notice_removal_denied');
                 $error = 'Only a moderator can remove a notice.';
             } else {
                 $noticeId = filter_input(INPUT_POST, 'notice_id', FILTER_VALIDATE_INT, [
@@ -99,6 +115,7 @@ try {
                     if ($query->rowCount() === 0) {
                         $error = 'This notice is no longer on the board.';
                     } else {
+                        logSecurityEvent('notice_removed', $noticeId);
                         header('Location: /', true, 303);
                         exit;
                     }
@@ -134,7 +151,7 @@ try {
             }
 
             $error = 'Incorrect username or password.';
-            error_log('Noticeboard: failed sign-in');
+            logSecurityEvent('sign_in_failed');
         }
     }
 

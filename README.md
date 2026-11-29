@@ -24,3 +24,13 @@ Open http://127.0.0.1:8000 in a browser. Press Ctrl+C in the terminal to stop th
 | Moderator | `moderator1` | `CampusModeratorDemo1!` |
 
 Both accounts are fictional and are created by `php scripts/setup.php`.
+
+## Monitor security events
+
+After the first security event, run this command in a second PowerShell terminal from the project folder:
+
+```powershell
+Get-Content .\data\security.log -Tail 10 -Wait
+```
+
+New entries appear as they are recorded. Press Ctrl+C to stop monitoring.
