@@ -179,18 +179,38 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $pageTitle ?></title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <main>
+    <header class="site-header">
         <h1><?= html($pageTitle) ?></h1>
+
+        <?php if (isset($_SESSION['user_id'])): ?>
+            <div class="header-account">
+                <p>
+                    Signed in as <?= html($_SESSION['username']) ?>
+                    (<?= html($_SESSION['role']) ?>)
+                </p>
+
+                <form method="post">
+                    <input type="hidden" name="action" value="sign_out">
+                    <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
+                    <button type="submit">Sign out</button>
+                </form>
+            </div>
+        <?php endif; ?>
+    </header>
+
+    <main>
 
         <?php if ($error !== ''): ?>
             <p role="alert"><?= html($error) ?></p>
         <?php endif; ?>
 
         <?php if (!isset($_SESSION['user_id'])): ?>
-            <form method="post">
+            <form method="post" class="sign-in-card">
                 <h2>Sign in</h2>
+                <p class="sign-in-help">Use your noticeboard account.</p>
 
                 <input type="hidden" name="action" value="sign_in">
                 <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
@@ -210,78 +230,75 @@ try {
                 <button type="submit">Sign in</button>
             </form>
         <?php else: ?>
-            <p>
-                Signed in as <?= html($_SESSION['username']) ?>
-                (<?= html($_SESSION['role']) ?>)
-            </p>
+            <div class="board-layout">
+                <section class="board-panel">
+                    <h2>Published notices</h2>
+                    <form method="get" action="/">
+                        <label for="search">Search by title</label>
+                        <input type="search" id="search" name="search" value="<?= html($search) ?>">
+                        <button type="submit">Search</button>
+                        <a href="/">Show all notices</a>
+                    </form>
 
-            <form method="post">
-                <input type="hidden" name="action" value="sign_out">
-                <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
-                <button type="submit">Sign out</button>
-            </form>
-
-            <?php if (($_SESSION['role'] ?? '') === 'student'): ?>
-                <h2>Make a notice</h2>
-
-                <form id="notice-form" method="post" action="/">
-                    <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
-
-                    <p>
-                        <label for="notice-title">Title</label><br>
-                        <input type="text" id="notice-title" name="title"
-                            value="<?= html($noticeTitle) ?>" required>
-                    </p>
-
-                    <p>
-                        <label for="notice-message">Message</label><br>
-                        <textarea id="notice-message" name="message" rows="4"
-                                required><?= html($noticeMessage) ?></textarea>
-                    </p>
-
-                    <button type="submit" name="action" value="preview_notice">Preview notice</button>
-                </form>
-
-                <?php if ($previewError !== ''): ?>
-                    <p role="alert"><?= html($previewError) ?></p>
-                <?php endif; ?>
-
-                <?php if ($showPreview): ?>
-                    <h2>Notice preview</h2>
-                    <h3><?= html($noticeTitle) ?></h3>
-                    <p><?= nl2br(html($noticeMessage)) ?></p>
-                    <button type="submit" form="notice-form" name="action" value="publish_notice">
-                        Publish this notice
-                    </button>
-                <?php endif; ?>
-            <?php endif; ?>
-
-            <h2>Published notices</h2>
-            <form method="get" action="/">
-                <label for="search">Search by title</label>
-                <input type="search" id="search" name="search" value="<?= html($search) ?>">
-                <button type="submit">Search</button>
-                <a href="/">Show all notices</a>
-            </form>
-
-            <?php if (!$notices && $error === ''): ?>
-                <p><?= $search === '' ? 'No notices have been published yet.' : 'No notices match your search.' ?></p>
-            <?php endif; ?>
-
-            <?php foreach ($notices as $notice): ?>
-                <article>
-                    <h3><?= html($notice['title']) ?></h3>
-                    <p><?= html($notice['message']) ?></p>
-                    <?php if (($_SESSION['role'] ?? '') === 'moderator'): ?>
-                        <form method="post" action="/">
-                            <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
-                            <input type="hidden" name="action" value="remove_notice">
-                            <input type="hidden" name="notice_id" value="<?= (int) $notice['notice_id'] ?>">
-                            <button type="submit">Remove notice</button>
-                        </form>
+                    <?php if (!$notices && $error === ''): ?>
+                        <p><?= $search === '' ? 'No notices have been published yet.' : 'No notices match your search.' ?></p>
                     <?php endif; ?>
-                </article>
-            <?php endforeach; ?>
+
+                    <?php foreach ($notices as $notice): ?>
+                        <article>
+                            <h3><?= html($notice['title']) ?></h3>
+                            <p><?= html($notice['message']) ?></p>
+                            <?php if (($_SESSION['role'] ?? '') === 'moderator'): ?>
+                                <form method="post" action="/">
+                                    <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
+                                    <input type="hidden" name="action" value="remove_notice">
+                                    <input type="hidden" name="notice_id" value="<?= (int) $notice['notice_id'] ?>">
+                                    <button type="submit">Remove notice</button>
+                                </form>
+                            <?php endif; ?>
+                        </article>
+                    <?php endforeach; ?>
+                </section>
+
+                <?php if (($_SESSION['role'] ?? '') === 'student'): ?>
+                    <section class="board-panel">
+                        <h2>New notice</h2>
+
+                        <form id="notice-form" method="post" action="/">
+                            <input type="hidden" name="token" value="<?= html($_SESSION['token']) ?>">
+
+                            <p>
+                                <label for="notice-title">Title</label><br>
+                                <input type="text" id="notice-title" name="title"
+                                    value="<?= html($noticeTitle) ?>" required>
+                            </p>
+
+                            <p>
+                                <label for="notice-message">Message</label><br>
+                                <textarea id="notice-message" name="message" rows="4"
+                                        required><?= html($noticeMessage) ?></textarea>
+                            </p>
+
+                            <button type="submit" name="action" value="preview_notice">Preview notice</button>
+                        </form>
+
+                        <?php if ($previewError !== ''): ?>
+                            <p role="alert"><?= html($previewError) ?></p>
+                        <?php endif; ?>
+
+                        <?php if ($showPreview): ?>
+                            <div class="notice-preview">
+                                <h3>Notice preview</h3>
+                                <p class="preview-title"><?= html($noticeTitle) ?></p>
+                                <p><?= nl2br(html($noticeMessage)) ?></p>
+                            </div>
+                            <button type="submit" form="notice-form" name="action" value="publish_notice">
+                                Publish this notice
+                            </button>
+                        <?php endif; ?>
+                    </section>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
     </main>
 </body>

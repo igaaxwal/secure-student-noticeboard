@@ -1,0 +1,255 @@
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #f7f9fc;
+    margin: 0;
+}
+.site-header {
+    background-color: #173972;
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+main {
+    padding: 24px;
+}
+.sign-in-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 28px;
+    background-color: white;
+    border: 1px solid #6488c5;
+    border-radius: 8px;
+}
+
+.sign-in-card h2 {
+    margin: 0;
+    color: #173972;
+    text-align: center;
+}
+
+.sign-in-help {
+    margin: 6px 0 24px;
+    text-align: center;
+}
+
+.sign-in-card label {
+    color: #173972;
+    font-weight: 600;
+}
+
+.sign-in-card input[type="text"],
+.sign-in-card input[type="password"] {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px;
+    border: 1px solid #6488c5;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.sign-in-card button {
+    display: block;
+    margin: 20px auto 0;
+    padding: 10px 36px;
+    background-color: #00766c;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.header-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-account p {
+    margin: 0;
+}
+
+.header-account button {
+    padding: 8px 16px;
+    border: 1px solid white;
+    border-radius: 6px;
+    background-color: transparent;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.header-account button:hover {
+    background-color: #284e87;
+}
+/* Search by title */
+.board-panel form[method="get"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    margin-bottom: 20px;
+}
+
+.board-panel label[for="search"],
+.board-panel form[method="get"] a {
+    grid-column: 1 / -1;
+}
+
+.board-panel label[for="search"] {
+    color: #173972;
+    font-weight: 600;
+}
+
+.board-panel input[type="search"] {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #6488c5;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.board-panel form[method="get"] button {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 6px;
+    background-color: #00766c;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.board-panel form[method="get"] a {
+    color: #173972;
+    justify-self: start;
+}
+
+/* Published notice cards */
+.board-panel article {
+    padding: 16px;
+    border: 1px solid #6488c5;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.board-panel article + article {
+    margin-top: 12px;
+}
+
+.board-panel article h3 {
+    margin: 0 0 6px;
+    color: #173972;
+}
+
+.board-panel article p {
+    margin: 0;
+}
+/* New notice form */
+#notice-form label {
+    color: #173972;
+    font-weight: 600;
+}
+
+#notice-title,
+#notice-message {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px;
+    border: 1px solid #6488c5;
+    border-radius: 4px;
+    font: inherit;
+}
+
+#notice-message {
+    resize: vertical;
+}
+
+#notice-form button,
+button[form="notice-form"] {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 6px;
+    background-color: #00766c;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Notice preview */
+.notice-preview {
+    margin: 20px 0 12px;
+    padding: 16px;
+    border: 1px solid #6488c5;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.notice-preview h3 {
+    margin: 0 0 8px;
+    color: #173972;
+    font-size: 1rem;
+}
+
+.notice-preview p {
+    margin: 0;
+}
+
+.notice-preview .preview-title {
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+/* Moderator notice cards */
+.board-panel article:has(form) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+}
+
+.board-panel article h3,
+.board-panel article p {
+    grid-column: 1;
+}
+
+.board-panel article form {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+}
+
+.board-panel article button {
+    padding: 8px 16px;
+    border: 1px solid #b42335;
+    border-radius: 6px;
+    background-color: white;
+    color: #b42335;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.board-panel article button:hover {
+    background-color: #fff0f1;
+}
+
+@media (max-width: 500px) {
+    .board-panel article form {
+        grid-column: 1;
+        grid-row: 3;
+        margin-top: 12px;
+    }
+}
