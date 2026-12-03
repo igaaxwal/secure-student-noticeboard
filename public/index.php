@@ -233,6 +233,7 @@ try {
             <div class="board-layout">
                 <section class="board-panel">
                     <h2>Published notices</h2>
+                    <!-- Moderator only demo note: Review the fictional Book swap notice on Friday. -->
                     <form method="get" action="/">
                         <label for="search">Search by title</label>
                         <input type="search" id="search" name="search" value="<?= html($search) ?>">
